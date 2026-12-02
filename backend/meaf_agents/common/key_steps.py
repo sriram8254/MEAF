@@ -1,0 +1,486 @@
+"""Small, factual run logs. Observe results without changing advisor choices."""
+from __future__ import annotations
+
+import inspect
+import os
+import uuid
+from contextvars import ContextVar
+from functools import wraps
+
+_FLOW = ContextVar('meaf_log_flow', default=None)
+
+
+def pick(obj, keys):
+    if obj is None:
+        return {}
+    return {
+        k: obj.get(k) if isinstance(obj, dict) else getattr(obj, k, None)
+        for k in keys.split()
+    }
+
+
+def targets(rows):
+    return [
+        pick(
+            t,
+            'id technology from_version to_version origin '
+            'recommended confidence recipe_hint',
+        )
+        for t in rows or []
+    ]
+
+
+def project(run, name, data, stage, call_id):
+    """Keep key events without prompts, source files or API bodies."""
+    d = data if isinstance(data, dict) else {}
+
+    if name.startswith('KEY_'):
+        result = (name[4:], data)
+
+    elif name == 'RUN_CREATED':
+        result = (
+            'RUN_STARTED',
+            pick(d, 'file_name source_language'),
+        )
+
+    elif name == 'DETECTION_PROFILE':
+        result = (
+            'SOURCE_DISCOVERY_FINAL',
+            {
+                **pick(
+                    d,
+                    'project_name build_system build_version runtimes unknowns',
+                ),
+                'languages': d.get('language_details') or {
+                    'language': d.get('language'),
+                    'versions': d.get('language_versions'),
+                },
+                'technologies': [
+                    pick(t, 'name version type')
+                    for t in d.get('technologies', [])
+                ],
+                'dependencies': [
+                    pick(t, 'name version ecosystem')
+                    for t in d.get('dependencies', [])
+                ],
+                'stack': [
+                    pick(t, 'name version role ecosystem package')
+                    for t in d.get('stack', [])
+                ],
+            },
+        )
+
+    elif name == 'HTTP_REQUEST':
+        pending = run.__dict__.setdefault('_key_http', {})
+        pending[call_id] = pick(d, 'url method')
+        result = ('API_REQUEST', pending[call_id])
+
+    elif name == 'HTTP_RESPONSE':
+        request = (
+            run.__dict__
+            .setdefault('_key_http', {})
+            .pop(call_id, {})
+        )
+        result = (
+            'API_RESULT',
+            {
+                **request,
+                **pick(d.get('result'), 'url status'),
+                'seconds': round(d.get('duration_seconds') or 0, 2),
+            },
+        )
+
+    elif name == 'RELEASE_LOOKUP_REUSED':
+        result = (
+            'API_DATA_REUSED',
+            pick(d, 'url network_request'),
+        )
+
+    elif name == 'LAYA_STATUS':
+        if run.__dict__.get('_key_laya') == d:
+            return None
+        run.__dict__['_key_laya'] = dict(d)
+        result = (
+            'LAYA_STATUS',
+            pick(d, 'available enabled error'),
+        )
+
+    elif (
+        name == 'MCP_TOOL_REQUEST'
+        and d.get('tool') == 'search_code'
+    ):
+        run.__dict__.setdefault('_key_tools', {})[call_id] = True
+        result = (
+            'GITHUB_SEARCH_STARTED',
+            {'query': d.get('inputs')},
+        )
+
+    elif name == 'MCP_TOOL_RESPONSE':
+        pending = run.__dict__.setdefault('_key_tools', {})
+        if not pending.pop(call_id, False):
+            return None
+        result = (
+            'GITHUB_SEARCH_FINISHED',
+            {
+                'seconds': round(d.get('duration_seconds') or 0, 2),
+                'note': (
+                    'Search completed; verified recipe IDs '
+                    'appear in the recipe result.'
+                ),
+            },
+        )
+
+    elif name in ('STAGE_START', 'STAGE_END'):
+        result = (
+            name,
+            pick(d, 'name duration_seconds'),
+        )
+
+    elif name == 'STAGE_RESULT':
+        job = d.get('job') or {}
+        result_data = {
+            'status': pick(job.get(stage), 'status error'),
+        }
+
+        if stage == 'recipe_search':
+            recipes = job.get('recipe_result') or {}
+
+            result_data['recipes'] = [
+                pick(
+                    r,
+                    'target_id target_label recipe_id recipe_name '
+                    'group_id artifact_id version repo',
+                )
+                for r in recipes.get('artifacts', [])
+            ]
+
+            result_data['per_target'] = [
+                pick(r, 'target_id target_label status error')
+                for r in recipes.get('per_target', [])
+            ]
+
+        elif stage == 'apply':
+            result_data['apply'] = pick(
+                job.get('apply_result'),
+                'status success error message',
+            )
+
+        result = ('STAGE_STATUS', result_data)
+
+    elif name in ('TARGET_SELECTION', 'TARGET_SELECTION_CHECK'):
+        result = (
+            name,
+            {
+                'request': d.get('request'),
+                'targets': targets(d.get('targets')),
+                'issues': d.get('issues', []),
+            },
+        )
+
+    elif name == 'DOWNLOAD_PREPARED':
+        result = (name, pick(d, 'filename'))
+
+    elif name == 'PROCESS_REQUEST':
+        result = (
+            'BUILD_STARTED',
+            pick(d, 'command cwd'),
+        )
+
+    elif name == 'PROCESS_RESPONSE':
+        result = (
+            'BUILD_FINISHED',
+            {
+                **pick(d.get('result'), 'return_code'),
+                'seconds': round(d.get('duration_seconds') or 0, 2),
+            },
+        )
+
+    elif name.endswith(('_ERROR', '_EXCEPTION')):
+        details = (
+            d.get('details')
+            if isinstance(d.get('details'), dict)
+            else d
+        )
+
+        result = (
+            name,
+            {
+                **pick(details, 'type status'),
+                'error': str(details.get('error') or '')[:1200],
+            },
+        )
+
+        if name == 'HTTP_ERROR':
+            request = (
+                run.__dict__
+                .setdefault('_key_http', {})
+                .pop(call_id, {})
+            )
+            result[1].update(request)
+
+    else:
+        return None
+
+    flow = _FLOW.get()
+
+    if flow and flow['returned']:
+        result = (
+            result[0],
+            {
+                'background_after_advisor_return': True,
+                'details': result[1],
+            },
+        )
+
+    return result
+
+
+def _emit(name, data, span):
+    from meaf_agents.common.run_logging import event
+    event('KEY_' + name, data, call_id=span)
+
+
+def _observe(callback):
+    try:
+        callback()
+    except Exception as exc:
+        _emit(
+            'LOG_SUMMARY_ERROR',
+            {'type': type(exc).__name__},
+            None,
+        )
+
+
+def detail(name, data):
+    _emit(name, data, None)
+
+
+def traced(kind):
+    def decorate(fn):
+        signature = inspect.signature(fn)
+
+        @wraps(fn)
+        def wrapped(*args, **kwargs):
+            from meaf_agents.common.run_logging import current_run
+
+            if current_run() is None:
+                return fn(*args, **kwargs)
+
+            bound = signature.bind(*args, **kwargs)
+            bound.apply_defaults()
+            a = bound.arguments
+            span = uuid.uuid4().hex[:10]
+            token = None
+
+            if kind == 'advisor':
+                flow = {'returned': False}
+                token = _FLOW.set(flow)
+
+            def before():
+                if kind == 'releases':
+                    _emit(
+                        'RELEASE_LOOKUP_STARTED',
+                        pick(a, 'technology ecosystem current_version'),
+                        span,
+                    )
+
+                elif kind == 'recipes':
+                    _emit(
+                        'RECIPE_CHECK_STARTED',
+                        {
+                            **pick(a, 'query repo'),
+                            'access': (
+                                'configured'
+                                if os.getenv('GITHUB_PERSONAL_ACCESS_TOKEN')
+                                else 'missing_token'
+                            ),
+                        },
+                        span,
+                    )
+
+                elif kind == 'decisions':
+                    _emit(
+                        'MODEL_INPUT',
+                        [
+                            {
+                                'case': i + 1,
+                                'context': card,
+                                'questions': {
+                                    q.id: q.options
+                                    for q in questions
+                                },
+                            }
+                            for i, (card, questions)
+                            in enumerate(a['cases'])
+                        ],
+                        span,
+                    )
+
+                elif kind == 'fallback':
+                    _emit(
+                        'ADVISOR_FALLBACK',
+                        {'reason': a.get('reason')},
+                        span,
+                    )
+
+            def after(result):
+                if kind == 'catalog':
+                    rows, facts = result
+                    _emit(
+                        'CATALOG_MATCH',
+                        {
+                            'detected': facts,
+                            'targets': targets(rows),
+                        },
+                        span,
+                    )
+
+                elif kind == 'units':
+                    units, trace = result
+                    _emit(
+                        'OUT_OF_CATALOG',
+                        {
+                            'items': [
+                                pick(
+                                    u,
+                                    'name version role ecosystem package',
+                                )
+                                for u in units
+                            ],
+                            'filter_notes': trace,
+                        },
+                        span,
+                    )
+
+                elif kind == 'releases':
+                    info, rows = result
+                    _emit(
+                        'RELEASE_CANDIDATES',
+                        {
+                            **pick(a, 'technology current_version'),
+                            'source': getattr(info, 'source', None),
+                            'versions': [
+                                pick(r, 'line latest lts supported')
+                                for r in rows
+                            ],
+                            'result': (
+                                'candidates_found'
+                                if rows
+                                else 'no_newer_supported_candidates'
+                                if info
+                                else 'not_found_or_unavailable'
+                            ),
+                        },
+                        span,
+                    )
+
+                elif kind == 'decisions':
+                    _emit(
+                        'MODEL_DECISIONS',
+                        [
+                            {
+                                'case': i + 1,
+                                'answers': {
+                                    question: pick(
+                                        answer,
+                                        'value source detail',
+                                    )
+                                    for question, answer in row.items()
+                                },
+                            }
+                            for i, row in enumerate(result)
+                        ],
+                        span,
+                    )
+
+                elif kind == 'recipes':
+                    status = (
+                        'verified_matches'
+                        if result
+                        else 'no_verified_match'
+                    )
+
+                    if (
+                        not result
+                        and not os.getenv('GITHUB_PERSONAL_ACCESS_TOKEN')
+                    ):
+                        status = 'not_checked_missing_token'
+
+                    _emit(
+                        'RECIPE_CHECK_RESULT',
+                        {
+                            'query': a.get('query'),
+                            'status': status,
+                            'matches': result,
+                            'note': (
+                                'No verified match does not prove '
+                                'no recipe exists.'
+                            ),
+                        },
+                        span,
+                    )
+
+                elif kind == 'recommend':
+                    from meaf_agents.target_advisor.compat import (
+                        validate_selection,
+                    )
+
+                    rows = a['targets']
+                    chosen = [t for t in rows if t.recommended]
+
+                    _emit(
+                        'RECOMMENDATION_COMPUTED',
+                        {
+                            'selected_ids': result,
+                            'targets': targets(chosen),
+                            'known_compatibility_issues': [
+                                pick(issue, 'level message target_ids')
+                                for issue in validate_selection(chosen, rows)
+                            ] if chosen else [],
+                            'note': (
+                                'Computed options; FINAL_TARGETS_SENT_TO_UI '
+                                'is the returned result.'
+                            ),
+                        },
+                        span,
+                    )
+
+                elif kind == 'advisor':
+                    _emit(
+                        'FINAL_TARGETS_SENT_TO_UI',
+                        {
+                            'targets': targets(result.targets),
+                            'notes': result.notes,
+                            'trace': result.trace,
+                        },
+                        span,
+                    )
+
+            try:
+                _observe(before)
+
+                try:
+                    result = fn(*args, **kwargs)
+                except BaseException as exc:
+                    _emit(
+                        'STEP_ERROR',
+                        {
+                            'step': kind,
+                            'type': type(exc).__name__,
+                            'error': str(exc)[:1200],
+                        },
+                        span,
+                    )
+                    raise
+
+                _observe(lambda: after(result))
+                return result
+
+            finally:
+                if token is not None:
+                    flow['returned'] = True
+                    _FLOW.reset(token)
+
+        return wrapped
+
+    return decorate

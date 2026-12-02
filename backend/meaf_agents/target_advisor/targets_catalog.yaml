@@ -1,0 +1,412 @@
+- id: java-11
+  category: Language runtime
+  technology: Java
+  label: Java 11 (LTS)
+  to_version: '11'
+  description: Upgrade the Java language level and build config to 11.
+  detect:
+    language: java
+  applies_when:
+    from_lt: '11'
+  recipe_hint: org.openrewrite.java.migrate.Java8toJava11
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Java 11
+  - Java8toJava11
+- id: java-17
+  category: Language runtime
+  technology: Java
+  label: Java 17 (LTS)
+  to_version: '17'
+  description: Upgrade to Java 17 (includes the Java 11 changes).
+  detect:
+    language: java
+  applies_when:
+    from_lt: '17'
+  recipe_hint: org.openrewrite.java.migrate.UpgradeToJava17
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Java 17
+  - UpgradeToJava17
+- id: java-21
+  category: Language runtime
+  technology: Java
+  label: Java 21 (LTS)
+  to_version: '21'
+  description: Upgrade to Java 21 (includes the Java 17 changes).
+  detect:
+    language: java
+  applies_when:
+    from_lt: '21'
+  recipe_hint: org.openrewrite.java.migrate.UpgradeToJava21
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Java 21
+  - UpgradeToJava21
+  recommended: true
+- id: java-25
+  category: Language runtime
+  technology: Java
+  label: Java 25 (LTS)
+  to_version: '25'
+  description: Upgrade to Java 25 (includes the Java 21 changes).
+  detect:
+    language: java
+  applies_when:
+    from_lt: '25'
+  recipe_hint: org.openrewrite.java.migrate.UpgradeToJava25
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Java 25
+  - UpgradeToJava25
+- id: spring-boot-2.7
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 2.7
+  to_version: '2.7'
+  description: Bring a 2.x application to the last 2.x line (a good first hop before 3.x).
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '2.7'
+  recipe_hint: org.openrewrite.java.spring.boot2.UpgradeSpringBoot_2_7
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 2.7
+  - UpgradeSpringBoot_2_7
+- id: spring-boot-3.0
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 3.0
+  to_version: '3.0'
+  description: Spring Boot 3 requires Java 17+ and moves from javax.* to jakarta.*.
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '3.0'
+  recipe_hint: org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_0
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 3.0
+  - UpgradeSpringBoot_3_0
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: spring-boot-3.2
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 3.2
+  to_version: '3.2'
+  description: Spring Boot 3.2 (includes the 3.0 and 3.1 migrations). Needs Java 17+.
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '3.2'
+  recipe_hint: org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_2
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 3.2
+  - UpgradeSpringBoot_3_2
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: spring-boot-3.4
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 3.4
+  to_version: '3.4'
+  description: Spring Boot 3.4 (includes all earlier 3.x migrations). Needs Java 17+.
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '3.4'
+  recipe_hint: org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_4
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 3.4
+  - UpgradeSpringBoot_3_4
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: spring-boot-3.5
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 3.5
+  to_version: '3.5'
+  description: One-shot 2.x -> 3.5 (Jakarta, Spring Security 6, property renames). Needs Java 17+.
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '3.5'
+  recipe_hint: org.openrewrite.java.spring.boot3.UpgradeSpringBoot_3_5
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 3.5
+  - UpgradeSpringBoot_3_5
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+  recommended: true
+- id: spring-boot-4.0
+  category: Framework
+  technology: Spring Boot
+  label: Spring Boot 4.0
+  to_version: '4.0'
+  description: Spring Boot 4 (Spring Framework 7, Spring Security 7, modular starters). Needs Java 17+.
+  detect:
+    names:
+    - spring-boot
+    - org.springframework.boot
+    exclude:
+    - mybatis
+    - spring-boot-admin
+    - camel
+    - dgs
+  applies_when:
+    from_lt: '4.0'
+  recipe_hint: org.openrewrite.java.spring.boot4.UpgradeSpringBoot_4_0
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Boot 4.0
+  - UpgradeSpringBoot_4_0
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: spring-framework-6
+  category: Framework
+  technology: Spring Framework
+  label: Spring Framework 6.0
+  to_version: '6.0'
+  description: For plain Spring (non Spring Boot) applications. Needs Java 17+ and Jakarta EE 9+.
+  detect:
+    names:
+    - spring-core
+    - spring-webmvc
+    - spring-context
+    - spring-beans
+    - spring-framework
+    unless:
+    - spring-boot
+  applies_when:
+    from_lt: '6.0'
+  recipe_hint: org.openrewrite.java.spring.framework.UpgradeSpringFramework_6_0
+  repo_hint: rewrite-spring
+  keywords:
+  - Spring Framework 6
+  - UpgradeSpringFramework_6_0
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: jakarta-ee-9
+  category: Jakarta EE
+  technology: Jakarta EE
+  label: Jakarta EE 9 (javax.* -> jakarta.*)
+  to_version: '9'
+  description: Rename javax.* to jakarta.* (the baseline for every later Jakarta EE version). Takes Java EE 8 or
+    older to Jakarta EE 9.
+  detect:
+    names:
+    - javax
+    - java-ee
+    - javaee
+    - j2ee
+    - jaxb
+    - jaxws
+    - jakartaee
+    - jakarta-ee
+  applies_when:
+    from_lt: '9'
+  recipe_hint: org.openrewrite.java.migrate.jakarta.JavaxMigrationToJakarta
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Jakarta EE 9
+  - JavaxMigrationToJakarta
+- id: jakarta-ee-10
+  category: Jakarta EE
+  technology: Jakarta EE
+  label: Jakarta EE 10
+  to_version: '10'
+  description: Migrate to Jakarta EE 10 (includes the Jakarta EE 9 namespace change).
+  detect:
+    names:
+    - javax
+    - java-ee
+    - javaee
+    - j2ee
+    - jaxb
+    - jaxws
+    - jakartaee
+    - jakarta-ee
+  applies_when:
+    from_lt: '10'
+  recipe_hint: org.openrewrite.java.migrate.jakarta.JakartaEE10
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Jakarta EE 10
+  - JakartaEE10
+  requires:
+  - technology: Java
+    min_version: '11'
+  includes:
+  - jakarta-ee-9
+- id: jakarta-ee-11
+  category: Jakarta EE
+  technology: Jakarta EE
+  label: Jakarta EE 11
+  to_version: '11'
+  description: Migrate to Jakarta EE 11.
+  detect:
+    names:
+    - javax
+    - java-ee
+    - javaee
+    - j2ee
+    - jaxb
+    - jaxws
+    - jakartaee
+    - jakarta-ee
+  applies_when:
+    from_lt: '11'
+  recipe_hint: org.openrewrite.java.migrate.jakarta.JakartaEE11
+  repo_hint: rewrite-migrate-java
+  keywords:
+  - Jakarta EE 11
+  - JakartaEE11
+  requires:
+  - technology: Java
+    min_version: '17'
+  includes:
+  - jakarta-ee-9
+- id: hibernate-6
+  category: Persistence
+  technology: Hibernate
+  label: Hibernate 6
+  to_version: '6.0'
+  description: Migrate Hibernate 5.x to 6.x (also moves to Jakarta Persistence).
+  detect:
+    names:
+    - hibernate
+    exclude:
+    - validator
+    - search
+    - jpamodelgen
+    - commons-annotations
+    - envers
+  applies_when:
+    from_lt: '6.0'
+  repo_hint: rewrite-hibernate
+  keywords:
+  - Hibernate 6
+  - MigrateToHibernate
+  requires:
+  - technology: Java
+    min_version: '11'
+- id: junit-4-to-5
+  category: Testing
+  technology: JUnit
+  label: JUnit 5 (Jupiter)
+  to_version: '5'
+  description: Migrate JUnit 4 tests (annotations, assertions, runners, rules) to JUnit Jupiter.
+  detect:
+    names:
+    - junit
+    exclude:
+    - jupiter
+    - junit5
+    - vintage
+    - platform
+    - junit-bom
+  applies_when:
+    from_lt: '5'
+  recipe_hint: org.openrewrite.java.testing.junit5.JUnit4to5Migration
+  repo_hint: rewrite-testing-frameworks
+  keywords:
+  - JUnit 5
+  - JUnit4to5Migration
+- id: mockito-5
+  category: Testing
+  technology: Mockito
+  label: Mockito 5
+  to_version: '5'
+  description: Upgrade Mockito to 5.x and fix API changes.
+  detect:
+    names:
+    - mockito
+  applies_when:
+    from_lt: '5'
+  repo_hint: rewrite-testing-frameworks
+  keywords:
+  - Mockito 5
+  - Mockito migration
+  requires:
+  - technology: Java
+    min_version: '11'
+- id: log4j-1-to-2
+  category: Logging
+  technology: Log4j
+  label: Log4j 2
+  to_version: '2'
+  description: Replace Log4j 1.x (end-of-life) with Log4j 2.
+  detect:
+    names:
+    - log4j
+    exclude:
+    - log4j2
+    - log4j-core
+    - log4j-api
+    - log4j-slf4j
+    - log4j-to-slf4j
+  applies_when:
+    from_lt: '2'
+  recipe_hint: org.openrewrite.java.logging.log4j.Log4j1ToLog4j2
+  repo_hint: rewrite-logging-frameworks
+  keywords:
+  - Log4j 2
+  - Log4j1ToLog4j2
