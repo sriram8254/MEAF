@@ -155,6 +155,15 @@ def _run_recipe_search(job: dict, targets: list[MigrationTarget]) -> None:
             "artifacts": artifacts, "per_target": per_target, "token_usage": tokens,
             "elapsed_seconds": round(sum(p["elapsed_seconds"] or 0 for p in per_target), 2), "notes": "",
         }
+        for a in artifacts:
+            if not a.get("primary") or not a.get("artifact_link"):
+                continue
+            key = (a.get("artifact_link"), a.get("recipe_id"))
+            if key not in job["recipes_cache"]:
+                try:
+                    job["recipes_cache"][key] = load_recipes(a.get("artifact_link"), a.get("recipe_id"))
+                except Exception:  # noqa: BLE001 - best-effort store/cache; _build_groups surfaces errors on view
+                    pass
         if artifacts or not any(o["error"] for o in outcomes):
             r["status"] = "done"
         else:

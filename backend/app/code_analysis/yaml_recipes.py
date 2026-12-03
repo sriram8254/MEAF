@@ -2,15 +2,12 @@
 
 from __future__ import annotations
 
-import base64
-import json
-import os
 import re
-import urllib.request
-from meaf_agents.common.run_logging import logged_urlopen
 from urllib.parse import urlparse
 
 import yaml
+
+from app.recipe_store.repository import get_yaml
 
 
 _BLOB = re.compile(
@@ -67,68 +64,8 @@ def to_raw_url(link: str) -> str:
 
 
 def fetch_text(link: str, timeout: int = 20) -> str:
-    url = to_raw_url(link)
-    is_api = urlparse(url).hostname == "api.github.com"
-
-    headers = {
-        "User-Agent": "meaf-code-analysis",
-    }
-
-    if is_api:
-        headers["Accept"] = "application/vnd.github.raw+json"
-
-    token = os.getenv(
-        "GITHUB_PERSONAL_ACCESS_TOKEN", ""
-    ).strip()
-
-    if token:
-        headers["Authorization"] = f"Bearer {token}"
-
-    request = urllib.request.Request(
-        url,
-        headers=headers,
-    )
-
-    with logged_urlopen(
-        request,
-        timeout=timeout,
-    ) as response:
-        text = response.read().decode("utf-8-sig")
-
-    # GitHub normally returns raw YAML with the requested header.
-    # Also support its JSON response containing Base64 file content.
-    if is_api:
-        try:
-            data = json.loads(text)
-        except json.JSONDecodeError:
-            return text
-
-        if isinstance(data, dict) and "content" in data:
-            content = data.get("content")
-
-            if not isinstance(content, str):
-                raise ValueError(
-                    "GitHub returned an empty or unsupported "
-                    "file response."
-                )
-
-            if data.get("encoding") == "base64":
-                return base64.b64decode(content).decode(
-                    "utf-8-sig"
-                )
-
-            if data.get("encoding") in (
-                None,
-                "utf-8",
-                "utf8",
-            ):
-                return content
-
-            raise ValueError(
-                "GitHub returned an unsupported file encoding."
-            )
-
-    return text
+    to_raw_url(link)
+    return get_yaml(link)
 
 
 def _entry(item) -> dict:

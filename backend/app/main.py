@@ -2,7 +2,7 @@ from meaf_agents.common.config import load_env
 
 load_env()  # must run before maven_apply reads MAVEN_CMD / JAVA_HOME etc.
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import BackgroundTasks, FastAPI, HTTPException  # noqa: E402
 from fastapi.middleware.cors import CORSMiddleware
 
 from .engine import InvalidAssessment, build_pipeline
@@ -60,3 +60,30 @@ def assess(answers: Assessment):
         return build_pipeline(answers)
     except InvalidAssessment as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+
+@app.get("/api/recipe-store/status")
+def recipe_store_status():
+    """What is stored locally + the latest fetch / cache-hit / failure history (read-only)."""
+    from .recipe_store.repository import store_status
+
+    return store_status()
+
+
+@app.get("/api/recipe-store/sync-status")
+def recipe_store_sync_status():
+    """Scheduler state: interval, last run, next run."""
+    from .recipe_store.sync_job import scheduler_status
+
+    return scheduler_status()
+
+
+@app.post("/api/recipe-store/sync", status_code=202)
+def recipe_store_sync_now(background: BackgroundTasks):
+    """Run the GitHub -> SQLite sync right now (same job the scheduler runs)."""
+    from .recipe_store.sync_job import run_sync, scheduler_status
+
+    if scheduler_status()["running_now"]:
+        return {"status": "already_running"}
+    background.add_task(run_sync, "manual")
+    return {"status": "started"}

@@ -137,6 +137,16 @@ export default function CodeAnalysisFlow() {
     }
   }
 
+  function chooseTargets() {
+    setError(null);
+    setPage('targets');
+    if (job?.targets?.status === 'running' || job?.targets?.status === 'idle') {
+      poll(job.job_id, (j) => j.targets, () => {});
+    } else {
+      stopPolling();
+    }
+  }
+
   function backTo(target) {
     stopPolling();
     setError(null);
@@ -148,7 +158,7 @@ export default function CodeAnalysisFlow() {
       <Header showAvatar />
       {page === 'input' && <InputScreen initial={form} busy={busy} error={error} onAnalyze={analyze} onBack={() => window.location.assign('/')} />}
       {page === 'versions' && job && (
-        <VersionsScreen job={job} error={error} onBack={() => backTo('input')} onChooseTarget={() => backTo('targets')} />
+        <VersionsScreen job={job} error={error} onBack={() => backTo('input')} onChooseTarget={chooseTargets} />
       )}
       {page === 'targets' && job && (
         <TargetsScreen job={job} error={error} busy={busy} onBack={() => backTo('versions')} onRefresh={retryTargets} onFindRecipes={pickRecipes} />
