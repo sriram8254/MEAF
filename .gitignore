@@ -1,0 +1,16 @@
+# Local SonarQube distribution, database/index data, logs, and plugins.
+application_migration/sonarqube-26.8.0.126808/
+
+# Environment configuration (use backend/.env.example as the template)
+.env
+
+# Python / Node build output
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+frontend/dist/
+
+# Runtime data: session logs, recipe store, Apply & Build job folders
+backend/logs/
+backend/data/

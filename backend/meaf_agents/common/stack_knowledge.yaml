@@ -1,0 +1,500 @@
+products:
+  Java: java
+  Python: python
+  Node.js: nodejs
+  Go: go
+  Ruby: ruby
+  PHP: php
+  Rust: rust
+  Kotlin: kotlin
+  Scala: scala
+  Elixir: elixir
+  .NET: dotnet
+  .NET Core: dotnet
+  .NET Framework: dotnetfx
+  ASP.NET Core: dotnet
+  Maven: maven
+  Gradle: gradle
+  Ant: ant
+  Spring Boot: spring-boot
+  Spring Framework: spring-framework
+  Django: django
+  React: react
+  Angular: angular
+  Vue: vue
+  Next.js: nextjs
+  Quarkus: quarkus-framework
+  Ruby on Rails: rails
+  Laravel: laravel
+  Symfony: symfony
+families:
+- family: java-ee
+  covered_by: Jakarta EE
+  match:
+  - javax:javaee-api
+  - javax:javaee-web-api
+  - javax.*
+  - jakarta.*
+  - org.glassfish.*
+  - com.sun.faces:*
+  - com.sun.xml.bind:*
+  - com.sun.xml.ws:*
+  - taglibs:*
+  - jstl:*
+  - org.jboss.spec.*
+  - servlet
+  - jpa
+  - java persistence*
+  - jms
+  - java message service*
+  - ejb
+  - enterprise javabeans*
+  - cdi
+  - contexts and dependency injection*
+  - jsf
+  - jakarta faces*
+  - javaserver faces*
+  - websocket*
+  - bean validation*
+  - jstl*
+  - java annotation*
+  - javax annotation*
+- family: spring-boot
+  covered_by: Spring Boot
+  match:
+  - org.springframework.boot:*
+  - org.springframework.boot
+- family: spring
+  covered_by: Spring Framework
+  match:
+  - org.springframework:*
+  - org.springframework.data:*
+  - org.springframework.security:*
+  - org.springframework.batch:*
+  - org.springframework.integration:*
+  - org.springframework.ws:*
+- family: angular
+  covered_by: Angular
+  match:
+  - '@angular/*'
+  - '@angular-devkit/*'
+- family: react
+  covered_by: React
+  match:
+  - react-dom
+  - react-test-renderer
+  - react-is
+  - '@types/react'
+  - '@types/react-dom'
+- family: vue
+  covered_by: Vue
+  match:
+  - '@vue/*'
+  - vue-template-compiler
+- family: dotnet
+  covered_by: .NET
+  match:
+  - Microsoft.AspNetCore.*
+  - Microsoft.Extensions.*
+  - Microsoft.NETCore.*
+  - System.*
+- family: symfony
+  covered_by: Symfony
+  match:
+  - symfony/*
+- family: laravel
+  covered_by: Laravel
+  match:
+  - illuminate/*
+- family: rails
+  covered_by: Ruby on Rails
+  match:
+  - actionpack
+  - activerecord
+  - activesupport
+  - actionview
+  - actionmailer
+  - activejob
+  - railties
+- family: nestjs
+  covered_by: NestJS
+  match:
+  - '@nestjs/*'
+components:
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.springframework.boot:*
+  - org.springframework.boot
+  name: Spring Boot
+  role: framework
+  product: spring-boot
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.springframework:*
+  name: Spring Framework
+  role: framework
+  product: spring-framework
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - javax:javaee-api
+  - javax:javaee-web-api
+  name: Java EE
+  role: platform
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - jakarta.platform:*
+  name: Jakarta EE
+  role: platform
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - javax.*
+  - jakarta.*
+  role: spec
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - io.quarkus:*
+  - io.quarkus.platform:*
+  name: Quarkus
+  role: framework
+  product: quarkus-framework
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - io.micronaut:*
+  - io.micronaut.platform:*
+  name: Micronaut
+  role: framework
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.apache.struts:*
+  name: Apache Struts
+  role: framework
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.hibernate:hibernate-core
+  - org.hibernate.orm:*
+  name: Hibernate
+  role: persistence
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - junit:junit
+  name: JUnit
+  role: testing
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.junit.jupiter:*
+  - org.junit.platform:*
+  - org.junit.vintage:*
+  - org.junit:*
+  name: JUnit 5
+  role: testing
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.mockito:*
+  name: Mockito
+  role: testing
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.testng:*
+  - org.assertj:*
+  - org.hamcrest:*
+  role: testing
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - log4j:log4j
+  name: Log4j
+  role: logging
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.apache.logging.log4j:*
+  name: Log4j 2
+  role: logging
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.slf4j:*
+  - ch.qos.logback:*
+  role: logging
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - org.apache.derby:*
+  name: Apache Derby
+  role: database
+- eco:
+  - maven
+  - gradle-plugin
+  match:
+  - com.h2database:*
+  name: H2
+  role: database
+- eco:
+  - npm
+  match:
+  - react
+  name: React
+  role: framework
+  product: react
+- eco:
+  - npm
+  match:
+  - '@angular/core'
+  name: Angular
+  role: framework
+  product: angular
+- eco:
+  - npm
+  match:
+  - angular
+  name: AngularJS
+  role: framework
+  product: angularjs
+- eco:
+  - npm
+  match:
+  - vue
+  name: Vue
+  role: framework
+  product: vue
+- eco:
+  - npm
+  match:
+  - next
+  name: Next.js
+  role: framework
+  product: nextjs
+- eco:
+  - npm
+  match:
+  - nuxt
+  name: Nuxt
+  role: framework
+  product: nuxt
+- eco:
+  - npm
+  match:
+  - express
+  name: Express
+  role: framework
+- eco:
+  - npm
+  match:
+  - '@nestjs/core'
+  name: NestJS
+  role: framework
+- eco:
+  - npm
+  match:
+  - jquery
+  name: jQuery
+  role: framework
+  product: jquery
+- eco:
+  - npm
+  match:
+  - jest
+  - mocha
+  - vitest
+  - cypress
+  - jasmine
+  - jasmine-core
+  - karma
+  - '@playwright/test'
+  - chai
+  role: testing
+- eco:
+  - npm
+  match:
+  - webpack
+  - vite
+  - rollup
+  - eslint
+  - prettier
+  - '@babel/*'
+  - typescript
+  - gulp
+  - grunt
+  - parcel
+  - esbuild
+  role: build_tool
+- eco:
+  - pypi
+  match:
+  - django
+  name: Django
+  role: framework
+  product: django
+- eco:
+  - pypi
+  match:
+  - flask
+  name: Flask
+  role: framework
+- eco:
+  - pypi
+  match:
+  - fastapi
+  name: FastAPI
+  role: framework
+- eco:
+  - pypi
+  match:
+  - sqlalchemy
+  - alembic
+  role: persistence
+- eco:
+  - pypi
+  match:
+  - pytest
+  - pytest-*
+  - tox
+  - nose
+  - hypothesis
+  - coverage
+  role: testing
+- eco:
+  - pypi
+  match:
+  - black
+  - ruff
+  - flake8
+  - mypy
+  - pylint
+  - isort
+  - setuptools
+  - wheel
+  role: build_tool
+- eco:
+  - nuget
+  match:
+  - Microsoft.AspNetCore.*
+  name: ASP.NET Core
+  role: framework
+  product: dotnet
+- eco:
+  - nuget
+  match:
+  - Microsoft.EntityFrameworkCore
+  - Microsoft.EntityFrameworkCore.*
+  name: Entity Framework Core
+  role: persistence
+  product: efcore
+- eco:
+  - nuget
+  match:
+  - EntityFramework
+  name: Entity Framework
+  role: persistence
+- eco:
+  - nuget
+  match:
+  - xunit
+  - xunit.*
+  - NUnit
+  - NUnit3TestAdapter
+  - MSTest.*
+  - Moq
+  - Microsoft.NET.Test.Sdk
+  - coverlet.*
+  role: testing
+- eco:
+  - nuget
+  match:
+  - Serilog
+  - Serilog.*
+  - NLog
+  - NLog.*
+  - log4net
+  role: logging
+- eco:
+  - rubygems
+  match:
+  - rails
+  name: Ruby on Rails
+  role: framework
+  product: rails
+- eco:
+  - rubygems
+  match:
+  - rspec
+  - rspec-*
+  - minitest
+  - capybara
+  role: testing
+- eco:
+  - packagist
+  match:
+  - laravel/framework
+  name: Laravel
+  role: framework
+  product: laravel
+- eco:
+  - packagist
+  match:
+  - symfony/framework-bundle
+  - symfony/symfony
+  name: Symfony
+  role: framework
+  product: symfony
+- eco:
+  - packagist
+  match:
+  - phpunit/phpunit
+  name: PHPUnit
+  role: testing
+- eco:
+  - container
+  match:
+  - postgres
+  - mysql
+  - mariadb
+  - mongo
+  - redis
+  - oracle/database
+  - mcr.microsoft.com/mssql/server
+  - elasticsearch
+  - cassandra
+  role: database
+- eco:
+  - container
+  match:
+  - nginx
+  - httpd
+  - tomcat
+  - jetty
+  - wildfly
+  - open-liberty
+  - websphere-liberty
+  - payara/server-full
+  role: server
